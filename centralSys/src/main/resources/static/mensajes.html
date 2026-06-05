@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmaciones - CentralSys</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+    <div id="toast" class="toast hidden"></div>
+    <header class="glass-header">
+        <div>
+            <h1>Confirmaciones de trámites</h1>
+            <p class="muted" id="employee-name-display"></p>
+        </div>
+        <div class="header-actions">
+            <span id="employee-role-badge"></span>
+            <button class="btn-secondary" onclick="logoutEmployee()">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <nav class="sidebar glass-panel" id="main-sidebar"></nav>
+        <main class="content-area glass-panel">
+            <section id="message-restricted" class="glass-panel restricted hidden" style="padding:1rem; margin-bottom:1rem;">
+                <h2>Sin permisos para registrar confirmaciones</h2>
+                <p class="muted">El técnico no registra estas confirmaciones. Puede atender sus tareas desde la bandeja.</p>
+            </section>
+            <section id="message-form-section">
+                <h2>Registrar evento externo</h2>
+                <p class="muted">Formulario para registrar confirmaciones externas sin diligenciar datos técnicos.</p>
+                <form id="message-form" class="glass-panel" style="padding:1rem; margin-top:1rem;">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="message-name">Tipo de evento</label>
+                            <select id="message-name" required></select>
+                        </div>
+                        <div class="input-group">
+                            <label for="message-process-id">Código de seguimiento</label>
+                            <input id="message-process-id" required placeholder="Código mostrado en gestiones activas">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group"><label for="message-reference">Referencia</label><input id="message-reference" placeholder="Contrato, factura o pago"></div>
+                        <div class="input-group"><label for="message-amount">Valor</label><input id="message-amount" type="number" value="0"></div>
+                    </div>
+                    <div class="input-group"><label for="message-observations">Observaciones</label><textarea id="message-observations">Confirmación registrada desde CentralSys.</textarea></div>
+                    <button class="btn-success" type="submit">Confirmar evento</button>
+                </form>
+                <h2 class="mt-1">Resultado</h2>
+                <pre id="message-result" class="code-box">Sin operaciones recientes.</pre>
+            </section>
+        </main>
+    </div>
+</div>
+<script src="app.js"></script>
+<script>
+    checkEmployeeAuth();
+    renderLayout('mensajes');
+    initMensajesPage();
+</script>
+</body>
+</html>

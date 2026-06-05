@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CentralSys - Gas Corocora</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+    <header class="glass-header">
+        <a class="brand" href="index.html">CentralSys · Gas Corocora</a>
+        <div class="header-actions">
+            <a href="auth.html" class="btn-primary">Ingresar al panel</a>
+        </div>
+    </header>
+
+    <main class="hero glass-panel">
+        <h1>Software externo para empleados</h1>
+        <p>Panel operativo para gestionar las labores internas de Gas Corocora. Cada trabajador inicia sesión con su rol y ve únicamente las tareas y acciones que le corresponden.</p>
+        <div class="hero-buttons">
+            <a href="auth.html" class="btn-action">Iniciar sesión</a>
+            <a href="dashboard.html" class="btn-secondary">Ir al tablero</a>
+        </div>
+        <div class="role-list">
+            <div class="role-card"><h3>Técnico</h3><p class="muted">Atiende visitas técnicas, reportes de campo y reconexiones.</p></div>
+            <div class="role-card"><h3>Operador</h3><p class="muted">Revisa solicitudes, coordina tareas y confirma contratos.</p></div>
+            <div class="role-card"><h3>Encargado financiero</h3><p class="muted">Gestiona facturación, cartera, pagos y suspensiones.</p></div>
+        </div>
+    </main>
+</div>
+<script src="app.js"></script>
+<script>
+    redirectLoggedEmployee();
+</script>
+</body>
+</html>

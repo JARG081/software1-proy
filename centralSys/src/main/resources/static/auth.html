@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión - CentralSys</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+    <div id="toast" class="toast hidden"></div>
+    <header class="glass-header" style="justify-content:center;">
+        <a class="brand" href="index.html">CentralSys · Gas Corocora</a>
+    </header>
+
+    <section class="glass-panel auth-panel">
+        <div class="tabs">
+            <button class="tab-btn active" type="button">Inicio de sesión por rol</button>
+        </div>
+        <h2>Ingreso de empleados</h2>
+        <p class="muted mb-1">Selecciona el usuario del rol que vas a probar. En un ambiente real esto se reemplaza por autenticación corporativa.</p>
+        <form id="employee-login-form">
+            <div class="input-group">
+                <label for="login-user">Usuario</label>
+                <input id="login-user" placeholder="tecnico, operador o financiero" required>
+            </div>
+            <div class="input-group">
+                <label for="login-pass">Contraseña</label>
+                <input id="login-pass" type="password" placeholder="Contraseña del rol" required>
+            </div>
+            <button class="btn-primary" type="submit">Ingresar</button>
+        </form>
+
+        <div class="role-list" id="demo-roles">
+            <div class="role-card">
+                <h3>Técnico</h3>
+                <p class="muted">Usuario: <b>tecnico</b><br>Clave: <b>tecnico123</b></p>
+                <button class="btn-secondary" onclick="fillEmployeeLogin('tecnico','tecnico123')">Usar técnico</button>
+            </div>
+            <div class="role-card">
+                <h3>Operador</h3>
+                <p class="muted">Usuario: <b>operador</b><br>Clave: <b>operador123</b></p>
+                <button class="btn-secondary" onclick="fillEmployeeLogin('operador','operador123')">Usar operador</button>
+            </div>
+            <div class="role-card">
+                <h3>Financiero</h3>
+                <p class="muted">Usuario: <b>financiero</b><br>Clave: <b>financiero123</b></p>
+                <button class="btn-secondary" onclick="fillEmployeeLogin('financiero','financiero123')">Usar financiero</button>
+            </div>
+        </div>
+    </section>
+</div>
+<script src="app.js"></script>
+<script>
+    initLoginPage();
+</script>
+</body>
+</html>

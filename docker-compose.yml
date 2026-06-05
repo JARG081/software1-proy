@@ -1,0 +1,157 @@
+services:
+  bpm_engine_db:
+    image: postgres:16.2
+    container_name: bpm_engine_db
+    user: postgres
+    environment:
+      POSTGRES_DB: bpm_engine
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5452:5432"
+    volumes:
+      - bpm_engine_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - gascorocora_network
+
+  gas_corocora_request_db:
+    image: postgres:16.2
+    container_name: gas_corocora_request_db
+    user: postgres
+    environment:
+      POSTGRES_DB: gas_corocora_request
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5433:5432"
+    volumes:
+      - gas_corocora_request_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - gascorocora_network
+
+  bpmengine:
+    build:
+      context: ./gasCorocora
+      dockerfile: Dockerfile
+    container_name: bpmengine
+    ports:
+      - "9000:9000"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://bpm_engine_db:5432/bpm_engine
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: admin
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      CAMUNDA_BPM_DATABASE_TYPE: postgres
+      CAMUNDA_BPM_DATABASE_SCHEMA_UPDATE: true
+      CAMUNDA_BPM_ADMIN_USER_ID: demo
+      CAMUNDA_BPM_ADMIN_USER_PASSWORD: demo
+      SERVER_PORT: 9000
+      CONNECTION_CREDIT_REQUEST: jdbc:postgresql://gas_corocora_request_db:5432/gas_corocora_request
+      USER_DB: postgres
+      PASSWORD_DB: admin
+      TRANSACTIONAL_BASE_URL: http://transactionalsoftware:9002
+      EMAIL_ADDRESS: dev@example.com
+      EMAIL_PASSWORD: change-me
+    depends_on:
+      bpm_engine_db:
+        condition: service_healthy
+      gas_corocora_request_db:
+        condition: service_healthy
+    networks:
+      - gascorocora_network
+
+  software1cliente:
+    build:
+      context: ./software1.cliente
+      dockerfile: Dockerfile
+    container_name: software1cliente
+    ports:
+      - "9001:9001"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://gas_corocora_request_db:5432/gas_corocora_request
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: admin
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      CAMUNDA_URL: http://bpmengine:9000/engine-rest/
+      TRANSACTIONAL_URL: http://transactionalsoftware:9002/api/transactional
+      SERVER_PORT: 9001
+      SPRING_SERVLET_MULTIPART_ENABLED: true
+      SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE: 10MB
+      SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE: 10MB
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_REGION: ${AWS_REGION:-auto}
+      AWS_S3_ENDPOINT: ${AWS_S3_ENDPOINT:-}
+      AWS_BUCKET: ${AWS_BUCKET:-msgf-documents}
+    depends_on:
+      gas_corocora_request_db:
+        condition: service_healthy
+      bpmengine:
+        condition: service_started
+      transactionalsoftware:
+        condition: service_started
+    networks:
+      - gascorocora_network
+
+  transactionalsoftware:
+    build:
+      context: ./transactionalSoftware
+      dockerfile: Dockerfile
+    container_name: transactionalsoftware
+    ports:
+      - "9002:9002"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://gas_corocora_request_db:5432/gas_corocora_request
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: admin
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      CAMUNDA_URL: http://bpmengine:9000/engine-rest/
+      SERVER_PORT: 9002
+      EXTERNAL_WORKER_ENABLED: true
+    depends_on:
+      gas_corocora_request_db:
+        condition: service_healthy
+      bpmengine:
+        condition: service_started
+    networks:
+      - gascorocora_network
+
+  centralsys:
+    build:
+      context: ./centralSys
+      dockerfile: Dockerfile
+    container_name: centralsys
+    ports:
+      - "9003:9003"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://gas_corocora_request_db:5432/gas_corocora_request
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: admin
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      API_URL: http://bpmengine:9000/engine-rest/
+      CAMUNDA_URL: http://bpmengine:9000/engine-rest/
+      SERVER_PORT: 9003
+      SERVER_ERROR_WHITELABEL_ENABLED: false
+    depends_on:
+      gas_corocora_request_db:
+        condition: service_healthy
+      bpmengine:
+        condition: service_started
+    networks:
+      - gascorocora_network
+
+volumes:
+  bpm_engine_data:
+  gas_corocora_request_data:
+
+networks:
+  gascorocora_network:
+    driver: bridge

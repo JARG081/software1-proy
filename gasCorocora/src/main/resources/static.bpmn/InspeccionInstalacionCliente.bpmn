@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_InspeccionInstalacionCliente" targetNamespace="http://gascorocora/procesos" exporter="Camunda Modeler" exporterVersion="5.45.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:collaboration id="Collaboration_InspeccionInstalacionCliente">
+    <bpmn:participant id="Participant_InspeccionInstalacionCliente" name="Inspección para conexión de nuevo cliente" processRef="inspeccion_instalacion_cliente"/>
+  </bpmn:collaboration>
+  <bpmn:process id="inspeccion_instalacion_cliente" name="Inspección de instalación para nuevo cliente" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:startEvent id="Start_IC" name="Inspección solicitada">
+      <bpmn:outgoing>Flow_IC_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_IC_Agendar" name="Agendar inspección de instalación" camunda:candidateGroups="empleados,operador,operadores" camunda:asyncAfter="true">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="fechaInspeccion" label="Fecha de inspección" type="string"/>
+          <camunda:formField id="franjaHoraria" label="Franja horaria" type="string"/>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_IC_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_IC_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_IC_Inspeccionar" name="Inspeccionar inmueble para conexión" camunda:candidateGroups="tecnicos" camunda:asyncAfter="true">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="distanciaRed" label="Distancia a red principal" type="long"/>
+          <camunda:formField id="condicionesSeguridad" label="Condiciones de seguridad" type="string"/>
+          <camunda:formField id="cumple" label="Cumple condiciones mínimas" type="boolean"/>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_IC_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_IC_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_IC_NormalizarDatos" name="Preparar concepto técnico" camunda:class="com.proyecto.gasCorocora.service.AuditarProcesoDelegate" camunda:asyncBefore="true">
+      <bpmn:incoming>Flow_IC_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_IC_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_IC_AprobarConcepto" name="Aprobar concepto de conexión" camunda:candidateGroups="supervisores,empleados,operador,operadores" camunda:asyncAfter="true">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="inspeccionInstalacionApta" label="Concepto aprobado" type="boolean"/>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_IC_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_IC_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_IC" name="Concepto de conexión registrado">
+      <bpmn:incoming>Flow_IC_05</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_IC_01" sourceRef="Start_IC" targetRef="Task_IC_Agendar"/>
+    <bpmn:sequenceFlow id="Flow_IC_02" sourceRef="Task_IC_Agendar" targetRef="Task_IC_Inspeccionar"/>
+    <bpmn:sequenceFlow id="Flow_IC_03" sourceRef="Task_IC_Inspeccionar" targetRef="Task_IC_NormalizarDatos"/>
+    <bpmn:sequenceFlow id="Flow_IC_04" sourceRef="Task_IC_NormalizarDatos" targetRef="Task_IC_AprobarConcepto"/>
+    <bpmn:sequenceFlow id="Flow_IC_05" sourceRef="Task_IC_AprobarConcepto" targetRef="End_IC"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_InspeccionInstalacionCliente">
+    <bpmndi:BPMNPlane id="BPMNPlane_InspeccionInstalacionCliente" bpmnElement="Collaboration_InspeccionInstalacionCliente">
+      <bpmndi:BPMNShape id="Participant_InspeccionInstalacionCliente_di" bpmnElement="Participant_InspeccionInstalacionCliente" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="880" height="230"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_IC_di" bpmnElement="Start_IC">
+        <dc:Bounds x="180" y="176" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="159" y="219" width="80" height="27"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IC_Agendar_di" bpmnElement="Task_IC_Agendar">
+        <dc:Bounds x="270" y="154" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IC_Inspeccionar_di" bpmnElement="Task_IC_Inspeccionar">
+        <dc:Bounds x="440" y="154" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IC_NormalizarDatos_di" bpmnElement="Task_IC_NormalizarDatos">
+        <dc:Bounds x="610" y="154" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IC_AprobarConcepto_di" bpmnElement="Task_IC_AprobarConcepto">
+        <dc:Bounds x="780" y="154" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_IC_di" bpmnElement="End_IC">
+        <dc:Bounds x="940" y="176" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="918" y="219" width="86" height="27"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_IC_01_di" bpmnElement="Flow_IC_01"><di:waypoint x="216" y="194"/><di:waypoint x="270" y="194"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IC_02_di" bpmnElement="Flow_IC_02"><di:waypoint x="390" y="194"/><di:waypoint x="440" y="194"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IC_03_di" bpmnElement="Flow_IC_03"><di:waypoint x="560" y="194"/><di:waypoint x="610" y="194"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IC_04_di" bpmnElement="Flow_IC_04"><di:waypoint x="730" y="194"/><di:waypoint x="780" y="194"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IC_05_di" bpmnElement="Flow_IC_05"><di:waypoint x="900" y="194"/><di:waypoint x="940" y="194"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  id="Definitions_GasCorocora_Implementacion"
+                  targetNamespace="http://gascorocora/procesos"
+                  exporter="Camunda Modeler"
+                  exporterVersion="5.44.0"
+                  modeler:executionPlatform="Camunda Platform"
+                  modeler:executionPlatformVersion="7.24.0">
+  <bpmn:process id="orquestador_gascorocora" name="Orquestador de procesos Gas Corocora" isExecutable="true" camunda:historyTimeToLive="365">
+    <bpmn:startEvent id="Start_Orquestador" name="Solicitud de orquestación">
+      <bpmn:outgoing>Flow_Start_Script</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:scriptTask id="Task_NormalizarTipo" name="Normalizar tipo de proceso" scriptFormat="groovy">
+      <bpmn:incoming>Flow_Start_Script</bpmn:incoming>
+      <bpmn:outgoing>Flow_Script_Gateway</bpmn:outgoing>
+      <bpmn:script><![CDATA[
+        def tipo = execution.getVariable('tipoProceso')
+        if (tipo == null || tipo.toString().trim().isEmpty()) {
+          execution.setVariable('tipoProceso', 'nuevo_cliente')
+        }
+      ]]></bpmn:script>
+    </bpmn:scriptTask>
+
+    <bpmn:exclusiveGateway id="Gateway_TipoProceso" name="¿Qué proceso se requiere?">
+      <bpmn:incoming>Flow_Script_Gateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_NuevoCliente</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Facturacion</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Suspension</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:callActivity id="Call_NuevoCliente" name="Llamar BPMN NuevoCliente.bpmn" calledElement="nuevo_cliente_gas" camunda:asyncAfter="true">
+      <bpmn:incoming>Flow_NuevoCliente</bpmn:incoming>
+      <bpmn:outgoing>Flow_Call_Connector_NC</bpmn:outgoing>
+    </bpmn:callActivity>
+
+    <bpmn:callActivity id="Call_Facturacion" name="Llamar BPMN FacturarServicioGas.bpmn" calledElement="facturacion_servicio_gas" camunda:asyncAfter="true">
+      <bpmn:incoming>Flow_Facturacion</bpmn:incoming>
+      <bpmn:outgoing>Flow_Call_Connector_FAC</bpmn:outgoing>
+    </bpmn:callActivity>
+
+    <bpmn:callActivity id="Call_Suspension" name="Llamar BPMN SuspensionServicioGas.bpmn" calledElement="suspension_reconexion_gas" camunda:asyncAfter="true">
+      <bpmn:incoming>Flow_Suspension</bpmn:incoming>
+      <bpmn:outgoing>Flow_Call_Connector_SUS</bpmn:outgoing>
+    </bpmn:callActivity>
+
+    <bpmn:exclusiveGateway id="Gateway_UnirRamas">
+      <bpmn:incoming>Flow_Call_Connector_NC</bpmn:incoming>
+      <bpmn:incoming>Flow_Call_Connector_FAC</bpmn:incoming>
+      <bpmn:incoming>Flow_Call_Connector_SUS</bpmn:incoming>
+      <bpmn:outgoing>Flow_Gateway_Connector</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:serviceTask id="Task_VerificarTransaccional" name="Verificar API del software transaccional" camunda:asyncBefore="true">
+      <bpmn:extensionElements>
+        <camunda:connector>
+          <camunda:connectorId>http-connector</camunda:connectorId>
+          <camunda:inputOutput>
+            <camunda:inputParameter name="url">http://transactionalsoftware:9002/api/transactional/health</camunda:inputParameter>
+            <camunda:inputParameter name="method">GET</camunda:inputParameter>
+            <camunda:outputParameter name="estadoTransaccional">${response}</camunda:outputParameter>
+          </camunda:inputOutput>
+        </camunda:connector>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Gateway_Connector</bpmn:incoming>
+      <bpmn:outgoing>Flow_Connector_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="End_Orquestador" name="Proceso orquestado">
+      <bpmn:incoming>Flow_Connector_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_Start_Script" sourceRef="Start_Orquestador" targetRef="Task_NormalizarTipo" />
+    <bpmn:sequenceFlow id="Flow_Script_Gateway" sourceRef="Task_NormalizarTipo" targetRef="Gateway_TipoProceso" />
+    <bpmn:sequenceFlow id="Flow_NuevoCliente" name="Nuevo cliente" sourceRef="Gateway_TipoProceso" targetRef="Call_NuevoCliente">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${tipoProceso == 'nuevo_cliente'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Facturacion" name="Facturación" sourceRef="Gateway_TipoProceso" targetRef="Call_Facturacion">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${tipoProceso == 'facturacion'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Suspension" name="Suspensión" sourceRef="Gateway_TipoProceso" targetRef="Call_Suspension">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${tipoProceso == 'suspension'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Call_Connector_NC" sourceRef="Call_NuevoCliente" targetRef="Gateway_UnirRamas" />
+    <bpmn:sequenceFlow id="Flow_Call_Connector_FAC" sourceRef="Call_Facturacion" targetRef="Gateway_UnirRamas" />
+    <bpmn:sequenceFlow id="Flow_Call_Connector_SUS" sourceRef="Call_Suspension" targetRef="Gateway_UnirRamas" />
+    <bpmn:sequenceFlow id="Flow_Gateway_Connector" sourceRef="Gateway_UnirRamas" targetRef="Task_VerificarTransaccional" />
+    <bpmn:sequenceFlow id="Flow_Connector_End" sourceRef="Task_VerificarTransaccional" targetRef="End_Orquestador" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Orquestador">
+    <bpmndi:BPMNPlane id="BPMNPlane_Orquestador" bpmnElement="orquestador_gascorocora">
+      <bpmndi:BPMNShape id="Start_Orquestador_di" bpmnElement="Start_Orquestador">
+        <dc:Bounds x="160" y="220" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NormalizarTipo_di" bpmnElement="Task_NormalizarTipo">
+        <dc:Bounds x="250" y="198" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TipoProceso_di" bpmnElement="Gateway_TipoProceso" isMarkerVisible="true">
+        <dc:Bounds x="430" y="213" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_NuevoCliente_di" bpmnElement="Call_NuevoCliente">
+        <dc:Bounds x="540" y="90" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_Facturacion_di" bpmnElement="Call_Facturacion">
+        <dc:Bounds x="540" y="198" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_Suspension_di" bpmnElement="Call_Suspension">
+        <dc:Bounds x="540" y="310" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_UnirRamas_di" bpmnElement="Gateway_UnirRamas" isMarkerVisible="true">
+        <dc:Bounds x="760" y="213" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VerificarTransaccional_di" bpmnElement="Task_VerificarTransaccional">
+        <dc:Bounds x="870" y="198" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Orquestador_di" bpmnElement="End_Orquestador">
+        <dc:Bounds x="1090" y="220" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Script_di" bpmnElement="Flow_Start_Script"><di:waypoint x="196" y="238" /><di:waypoint x="250" y="238" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Script_Gateway_di" bpmnElement="Flow_Script_Gateway"><di:waypoint x="380" y="238" /><di:waypoint x="430" y="238" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NuevoCliente_di" bpmnElement="Flow_NuevoCliente"><di:waypoint x="455" y="213" /><di:waypoint x="455" y="130" /><di:waypoint x="540" y="130" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Facturacion_di" bpmnElement="Flow_Facturacion"><di:waypoint x="480" y="238" /><di:waypoint x="540" y="238" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Suspension_di" bpmnElement="Flow_Suspension"><di:waypoint x="455" y="263" /><di:waypoint x="455" y="350" /><di:waypoint x="540" y="350" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Call_Connector_NC_di" bpmnElement="Flow_Call_Connector_NC"><di:waypoint x="700" y="130" /><di:waypoint x="785" y="130" /><di:waypoint x="785" y="213" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Call_Connector_FAC_di" bpmnElement="Flow_Call_Connector_FAC"><di:waypoint x="700" y="238" /><di:waypoint x="760" y="238" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Call_Connector_SUS_di" bpmnElement="Flow_Call_Connector_SUS"><di:waypoint x="700" y="350" /><di:waypoint x="785" y="350" /><di:waypoint x="785" y="263" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Gateway_Connector_di" bpmnElement="Flow_Gateway_Connector"><di:waypoint x="810" y="238" /><di:waypoint x="870" y="238" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Connector_End_di" bpmnElement="Flow_Connector_End"><di:waypoint x="1030" y="238" /><di:waypoint x="1090" y="238" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

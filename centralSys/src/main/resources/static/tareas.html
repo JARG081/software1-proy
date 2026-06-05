@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tareas - CentralSys</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+    <div id="toast" class="toast hidden"></div>
+    <header class="glass-header">
+        <div>
+            <h1>Bandeja de tareas</h1>
+            <p class="muted" id="employee-name-display"></p>
+        </div>
+        <div class="header-actions">
+            <span id="employee-role-badge"></span>
+            <button class="btn-secondary" onclick="logoutEmployee()">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <nav class="sidebar glass-panel" id="main-sidebar"></nav>
+        <main class="content-area glass-panel">
+            <div class="actions-row" style="justify-content:space-between; margin-bottom:1rem;">
+                <div>
+                    <h2>Trabajo pendiente para tu rol</h2>
+                    <p class="muted">La tabla se filtra automáticamente según tu rol y área de trabajo.</p>
+                </div>
+                <button class="btn-primary" onclick="loadTasks()">Actualizar tareas</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Tarea</th>
+                        <th>Caso asociado</th>
+                        <th>Asignado</th>
+                        <th>Grupo visible</th>
+                        <th>Creación</th>
+                        <th>Acción</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tasks-table-body"></tbody>
+                </table>
+            </div>
+            <div id="tasks-empty" class="empty-state hidden">No hay tareas pendientes para este rol.</div>
+        </main>
+    </div>
+
+    <div id="task-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-modal" onclick="closeTaskModal()">&times;</span>
+            <h2>Atender tarea</h2>
+            <p class="muted" id="task-modal-subtitle"></p>
+            <div class="metrics-grid" id="task-variable-summary"></div>
+            <form id="task-attention-form">
+                <input type="hidden" id="task-id">
+                <input type="hidden" id="task-process-id">
+                <div id="role-task-fields"></div>
+                <div class="actions-row">
+                    <button class="btn-success" type="submit">Guardar y completar tarea</button>
+                    <button class="btn-secondary" type="button" onclick="closeTaskModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script src="app.js"></script>
+<script>
+    checkEmployeeAuth();
+    renderLayout('tareas');
+    initTasksPage();
+</script>
+</body>
+</html>

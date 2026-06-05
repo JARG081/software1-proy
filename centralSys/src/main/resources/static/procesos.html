@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestiones - CentralSys</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+    <div id="toast" class="toast hidden"></div>
+    <header class="glass-header">
+        <div>
+            <h1>Gestiones internas</h1>
+            <p class="muted" id="employee-name-display"></p>
+        </div>
+        <div class="header-actions">
+            <span id="employee-role-badge"></span>
+            <button class="btn-secondary" onclick="logoutEmployee()">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <nav class="sidebar glass-panel" id="main-sidebar"></nav>
+        <main class="content-area glass-panel">
+            <h2>Iniciar gestiones desde CentralSys</h2>
+            <p class="muted">Solo se muestran las gestiones que corresponden al rol activo.</p>
+            <div id="process-cards" class="grid-list"></div>
+
+            <section id="process-form-section" class="glass-panel hidden" style="padding:1rem; margin-top:1.5rem;">
+                <h2 id="process-form-title">Iniciar gestión</h2>
+                <form id="process-start-form">
+                    <input type="hidden" id="process-key">
+                    <div class="form-row">
+                        <div class="input-group"><label for="cliente-id">ID cliente</label><input id="cliente-id" type="number" value="1" required></div>
+                        <div class="input-group"><label for="contrato-id">ID contrato</label><input id="contrato-id" type="number" value="1"></div>
+                        <div class="input-group"><label for="solicitud-id">ID solicitud</label><input id="solicitud-id" type="number" value="1"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group"><label for="consumo">Consumo / lectura</label><input id="consumo" type="number" value="120"></div>
+                        <div class="input-group"><label for="tarifa">Tarifa</label><input id="tarifa" type="number" value="2100"></div>
+                        <div class="input-group"><label for="dias-mora">Días de mora</label><input id="dias-mora" type="number" value="31"></div>
+                    </div>
+                    <div class="input-group"><label for="process-description">Descripción</label><textarea id="process-description">Gestión iniciada desde CentralSys.</textarea></div>
+                    <div class="actions-row">
+                        <button class="btn-success" type="submit">Iniciar gestión</button>
+                        <button class="btn-secondary" type="button" onclick="hideProcessForm()">Cancelar</button>
+                    </div>
+                </form>
+            </section>
+
+            <h2 class="mt-1">Gestiones activas</h2>
+            <button class="btn-primary" onclick="loadActiveProcesses()">Actualizar gestiones activas</button>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Código de seguimiento</th><th>Tipo de gestión</th><th>Referencia</th><th>Estado</th></tr></thead>
+                    <tbody id="active-processes-body"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+<script src="app.js"></script>
+<script>
+    checkEmployeeAuth();
+    renderLayout('procesos');
+    initProcesosPage();
+</script>
+</body>
+</html>

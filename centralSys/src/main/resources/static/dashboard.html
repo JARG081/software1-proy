@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablero - CentralSys</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+    <div id="toast" class="toast hidden"></div>
+    <header class="glass-header">
+        <div>
+            <h1>Panel de empleados</h1>
+            <p class="muted" id="employee-name-display"></p>
+        </div>
+        <div class="header-actions">
+            <span id="employee-role-badge"></span>
+            <button class="btn-secondary" onclick="logoutEmployee()">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <nav class="sidebar glass-panel" id="main-sidebar"></nav>
+        <main class="content-area glass-panel">
+            <h2>Tablero de trabajo</h2>
+            <p class="muted">Aquí ves un resumen de lo que puedes hacer según tu rol.</p>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>Rol activo</h3>
+                    <div class="value" id="dashboard-role">-</div>
+                    <p class="muted">Controla las opciones del menú.</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Áreas de atención</h3>
+                    <div class="value" id="dashboard-groups">-</div>
+                    <p class="muted">Se usan para mostrarte solamente el trabajo que corresponde a tu rol.</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Acción principal</h3>
+                    <div class="value" id="dashboard-action">-</div>
+                    <p class="muted">Pensado para trabajadores, con pantallas y formularios claros.</p>
+                </div>
+            </div>
+
+            <h2 class="mt-1">Accesos rápidos</h2>
+            <div class="grid-list" id="quick-actions"></div>
+        </main>
+    </div>
+</div>
+<script src="app.js"></script>
+<script>
+    checkEmployeeAuth();
+    renderLayout('dashboard');
+    initDashboardPage();
+</script>
+</body>
+</html>

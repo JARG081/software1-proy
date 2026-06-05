@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitudes - CentralSys</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+    <div id="toast" class="toast hidden"></div>
+    <header class="glass-header">
+        <div>
+            <h1>Solicitudes de clientes</h1>
+            <p class="muted" id="employee-name-display"></p>
+        </div>
+        <div class="header-actions">
+            <span id="employee-role-badge"></span>
+            <button class="btn-secondary" onclick="logoutEmployee()">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <nav class="sidebar glass-panel" id="main-sidebar"></nav>
+        <main class="content-area glass-panel">
+            <div class="actions-row" style="justify-content:space-between; margin-bottom:1rem;">
+                <div>
+                    <h2>Radicados del software de clientes</h2>
+                    <p class="muted">El operador y el financiero pueden responder solicitudes. El técnico las consulta como contexto.</p>
+                </div>
+                <button class="btn-primary" onclick="loadSolicitudes()">Actualizar</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tipo</th>
+                        <th>Cliente</th>
+                        <th>Contrato</th>
+                        <th>Estado</th>
+                        <th>Seguimiento</th>
+                        <th>Respuesta</th>
+                        <th>Acción</th>
+                    </tr>
+                    </thead>
+                    <tbody id="requests-table-body"></tbody>
+                </table>
+            </div>
+            <div id="requests-empty" class="empty-state hidden">Aún no hay solicitudes registradas.</div>
+        </main>
+    </div>
+
+    <div id="request-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-modal" onclick="closeRequestModal()">&times;</span>
+            <h2>Responder solicitud</h2>
+            <p class="muted" id="request-modal-subtitle"></p>
+            <form id="request-response-form">
+                <input type="hidden" id="request-id">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label for="request-status">Nuevo estado</label>
+                        <select id="request-status" required>
+                            <option value="en revisión">En revisión</option>
+                            <option value="aprobada">Aprobada</option>
+                            <option value="rechazada">Rechazada</option>
+                            <option value="finalizada">Finalizada</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="request-response">Respuesta para el cliente</label>
+                        <input id="request-response" required placeholder="Ej: Solicitud aprobada para programación técnica">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="request-observations">Observaciones internas</label>
+                    <textarea id="request-observations" placeholder="Notas de gestión"></textarea>
+                </div>
+                <div class="actions-row">
+                    <button class="btn-success" type="submit">Guardar respuesta</button>
+                    <button class="btn-secondary" type="button" onclick="closeRequestModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script src="app.js"></script>
+<script>
+    checkEmployeeAuth();
+    renderLayout('solicitudes');
+    initSolicitudesPage();
+</script>
+</body>
+</html>
